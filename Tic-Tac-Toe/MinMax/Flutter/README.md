@@ -1,6 +1,13 @@
-# videojuegos_prys_1P
+# Tic-Tac-Toe MinMax Flutter
 
-## Informe de Minimax en .NET MAUI
+Proyecto Flutter de Tic-Tac-Toe contra la IA Minimax para Android y web.
 
-- [Informe PDF](Tic-Tac-Toe/MinMax/Informe-MinMax-MAUI/main.pdf)
-- [Fuentes LaTeX y guía de compilación](Tic-Tac-Toe/MinMax/Informe-MinMax-MAUI/README.md)
+Activa **Depuración USB** en Android, conecta el celular y acepta el permiso de depuración. Desde la raíz del repositorio:
+
+```bash
+cd Tic-Tac-Toe/MinMax/Flutter
+flutter devices
+flutter run
+```
+
+Si aparece más de un dispositivo, usa `flutter run -d <ID>` con el ID de tu Android.
