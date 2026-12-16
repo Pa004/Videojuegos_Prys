@@ -1,0 +1,104 @@
+\chapter{Algoritmo Minimax}
+\section{Idea de decisión}
+Minimax es una búsqueda adversarial de suma cero: la IA elige el movimiento que maximiza su resultado y supone que la persona responderá con el movimiento que más lo reduce. El material didáctico de Stanford presenta el mismo principio de búsqueda recursiva sobre árboles de juego \cite{stanfordMinimax}. Para el tablero de tres en raya se exploran jugadas legales hasta alcanzar una victoria, una derrota o un empate.
+
+La puntuación terminal del controlador es:
+\[
+U(s,d)=
+\begin{array}{ll}
+10-d, & \mbox{si gana la IA;}\\
+-10+d, & \mbox{si gana la persona;}\\
+0, & \mbox{si el tablero termina en empate.}
+\end{array}
+\]
+El término $d$ favorece victorias rápidas y retrasa derrotas. En estados no terminales, la rutina no asigna una heurística intermedia: sigue expandiendo los movimientos hasta un resultado terminal.
+
+\section{Procedimiento implementado}
+\begin{codigobox}{Pseudocódigo de Minimax}
+GetBestMove(board):
+    mejorPuntaje = -infinito
+    mejorIndice = -1
+    para cada indice i entre 0 y 8:
+        si board[i] esta vacia:
+            colocar O
+            puntaje = Minimax(board, profundidad=0, maximiza=false)
+            restaurar casilla vacia
+            si puntaje > mejorPuntaje:
+                guardar puntaje e indice
+    devolver mejorIndice
+
+Minimax(board, profundidad, maximiza):
+    puntaje = evaluar ganador
+    si gana O: devolver 10 - profundidad
+    si gana X: devolver -10 + profundidad
+    si no quedan movimientos: devolver 0
+    si maximiza:
+        probar cada casilla vacia como O
+        devolver el maximo de las llamadas recursivas
+    si no:
+        probar cada casilla vacia como X
+        devolver el minimo de las llamadas recursivas
+\end{codigobox}
+
+\begin{codigodart}{Fragmento Dart del controlador Minimax (minimax\_controller.dart)}
+int _minimax(List<List<String>> board, int depth, bool isMaximizing) {
+  final int score = _evaluateBoard(board);
+
+  if (score == 10) return score - depth;
+  if (score == -10) return score + depth;
+  if (!_isMovesLeft(board)) return 0;
+
+  if (isMaximizing) {
+    int best = _intMin;
+    for (int i = 0; i < 3; i++) {
+      for (int j = 0; j < 3; j++) {
+        if (board[i][j] == empty) {
+          board[i][j] = aiPlayer;
+          best = max(best, _minimax(board, depth + 1, false));
+          board[i][j] = empty;
+        }
+      }
+    }
+    return best;
+  }
+  // La rama MIN es simetrica: coloca X y usa min().
+}
+\end{codigodart}
+
+\section{Traducción de C\# a Dart}
+La traducción conserva la estructura del controlador C\# método por método. Los cambios se limitan a lo que exige el lenguaje:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Equivalencias aplicadas en la traducción del controlador}\label{tab:traduccion}
+\begin{tabular}{P{4.6cm}P{4.6cm}P{5.2cm}}
+\toprule
+\thd{C\# (MAUI)} & \thd{Dart (Flutter)} & \thd{Motivo}\\
+\midrule
+\texttt{char[,] board} & \texttt{List<List<String>> board} & Dart no tiene \texttt{char} ni matrices rectangulares.\\
+\texttt{board[row, col]} & \texttt{board[row][col]} & Acceso a lista de listas.\\
+\texttt{i / 3} entre enteros & \texttt{i \textasciitilde/ 3} & En Dart \texttt{/} siempre produce \texttt{double}.\\
+\texttt{int.MinValue}, \texttt{int.MaxValue} & \texttt{\_intMin}, \texttt{\_intMax} & Constantes con los mismos valores de 32 bits; Dart no define esos límites.\\
+\texttt{Math.Max}, \texttt{Math.Min} & \texttt{max}, \texttt{min} de \texttt{dart:math} & Funciones equivalentes.\\
+\texttt{private int Minimax(...)} & \texttt{int \_minimax(...)} & En Dart la privacidad se indica con el prefijo \texttt{\_}.\\
+\texttt{GetBestMove} & \texttt{getBestMove} & Convención de nombres de Dart.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No se cambiaron las constantes \texttt{'O'}, \texttt{'X'} y \texttt{' '}, la puntuación $\pm 10$ ajustada por profundidad, el recorrido de las casillas de 0 a 8 ni la comparación estricta \texttt{score > bestScore}. Por eso, para un mismo tablero, ambas versiones devuelven la misma casilla; las pruebas del capítulo~\ref{cap:validacion} lo comprueban con los tableros de las evidencias MAUI.
+
+En \texttt{GetBestMove}, cada posible movimiento de \texttt{O} se simula temporalmente en la misma matriz recibida. Después de cada llamada recursiva se restaura el espacio vacío, para que las siguientes alternativas empiecen desde el mismo estado. Como la primera llamada recursiva usa \texttt{isMaximizing=false}, la IA supone que después de su movimiento la persona elegirá la respuesta más perjudicial para ella.
+
+\section{Condiciones terminales y desempate}
+\texttt{EvaluateBoard} examina las tres filas, tres columnas y dos diagonales. Devuelve $10$ cuando encuentra una línea de \texttt{O}, $-10$ para una línea de \texttt{X} y $0$ en caso contrario. \texttt{Minimax} distingue entre ese cero no terminal y un empate real mediante \texttt{IsMovesLeft}: solo cuando no quedan casillas devuelve el valor terminal cero.
+
+Si dos movimientos reciben la misma puntuación, el controlador conserva el primero que encuentra porque actualiza la mejor jugada solo cuando \texttt{score > bestScore}. El orden es el índice lineal de 0 a 8. Esto produce desempates deterministas, aunque no prioriza explícitamente centro o esquinas.
+
+\section{Costo de búsqueda}
+Sea $b$ el máximo número de movimientos disponibles en un estado y $d$ la profundidad restante. La búsqueda completa tiene costo temporal del orden de $O(b^d)$; aquí $b\leq9$ y $d\leq9$. La recursión es de profundidad acotada y modifica una única matriz de 3$\times$3, por lo que el espacio auxiliar crece con la profundidad, $O(d)$, además del tablero de tamaño fijo. El código no aplica poda alfa-beta ni memorización. Para tres en raya el espacio de búsqueda es pequeño; esta elección mantiene simple la explicación del algoritmo.
+
+La propiedad de no perder se deriva del cálculo óptimo en estados legales y de que ambos resultados terminales se evalúan correctamente. En esta versión la propiedad se comprobó además de forma exhaustiva: una prueba unitaria enfrenta a la IA con todas las secuencias posibles de jugadas humanas, cuando la persona empieza, y verifica que ninguna termina en victoria de \texttt{X} (capítulo~\ref{cap:validacion}).
+
+% ----------------------------------------------------------------------

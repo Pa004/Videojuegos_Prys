@@ -1,0 +1,79 @@
+\chapter{Diseño del sistema}
+\section{Arquitectura}
+La aplicación es un proyecto Flutter con la interfaz y la lógica escritas en Dart. La función \texttt{main} ejecuta \texttt{runApp} con \texttt{TicTacToeApp}, que crea un \texttt{MaterialApp} con \texttt{MainPage} como pantalla inicial. \texttt{MainPage} es un \texttt{StatefulWidget}; su objeto \texttt{\_MainPageState} guarda el tablero, coordina los turnos y construye los widgets. \texttt{MinimaxController} calcula la jugada sin conocer los widgets.
+
+La correspondencia con MAUI es directa: \texttt{MauiProgram}, \texttt{App} y \texttt{AppShell} se reducen a \texttt{main}, \texttt{TicTacToeApp} y \texttt{MaterialApp}; el XAML y el \emph{code-behind} de \texttt{MainPage} se unen en \texttt{\_MainPageState}, cuyo método \texttt{build} describe la pantalla a partir del estado. En MAUI cada movimiento cambiaba el texto de un botón ya creado; en Flutter el movimiento cambia la matriz dentro de \texttt{setState} y la interfaz se vuelve a construir a partir de ella.
+
+Las cuatro figuras se generaron con Mermaid. Sus fuentes editables \texttt{01\_arquitectura.mmd}, \texttt{02\_casos\_de\_uso.mmd}, \texttt{03\_secuencia\_turno.mmd} y \texttt{04\_diagrama\_clases.mmd} se incluyen en el directorio \ruta{diagramas\_mermaid}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth,height=0.34\textheight,keepaspectratio]{figuras/diagramas_mermaid/01_arquitectura.png}
+\caption[Arquitectura lógica de la aplicación Flutter]{Arquitectura lógica de la aplicación Flutter.}
+\label{fig:arquitectura}
+\end{figure}
+
+\section{Representación del tablero}
+Dart no tiene un tipo \texttt{char} ni matrices rectangulares como \texttt{char[3,3]}. El estado usa \texttt{List<}\allowbreak\texttt{List<String>>}: tres filas de tres cadenas de un carácter (\texttt{'X'}, \texttt{'O'} o \texttt{' '}), y el acceso \texttt{board[fila, col]} de C\# pasa a \texttt{board[fila][col]}. Un índice lineal $i$ se convierte a coordenadas con fila \texttt{i \textasciitilde/ 3} y columna \texttt{i \% 3}; el operador \texttt{\textasciitilde/} es la división entera de Dart, equivalente a \texttt{/} entre enteros en C\#. Ya no se guarda un arreglo de botones: el \texttt{GridView} crea las nueve casillas en cada construcción a partir de la matriz.
+
+\begin{table}[H]
+\centering
+\caption{Relación entre índice lineal y coordenadas del tablero}
+\label{tab:board-index}
+\begin{tabular}{P{2.8cm}P{4.0cm}P{2.5cm}}
+\toprule
+\thd{Índices} & \thd{Fila de matriz} & \thd{Casillas (\texttt{identifier})}\\
+\midrule
+0, 1, 2 & 0 & \texttt{btnTicTacToe1} a \texttt{3}\\
+3, 4, 5 & 1 & \texttt{btnTicTacToe4} a \texttt{6}\\
+6, 7, 8 & 2 & \texttt{btnTicTacToe7} a \texttt{9}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Diagrama de casos de uso}
+El actor es una persona que inicia una partida, marca casillas, reinicia, abre los menús o sale. La IA es un servicio interno invocado desde el flujo de una jugada; no es un segundo usuario externo.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.48\textheight,keepaspectratio]{figuras/diagramas_mermaid/02_casos_de_uso.png}
+\caption[Casos de uso de la aplicación]{Casos de uso visibles. La selección de opciones internas de menú está pendiente.}
+\label{fig:usecases}
+\end{figure}
+
+\subsection{Descripción resumida de casos de uso}
+\begin{table}[H]
+\centering
+\small
+\caption{Casos de uso y condición observada}\label{tab:usecases}
+\begin{tabular}{P{1.3cm}P{3.1cm}P{8.9cm}}
+\toprule
+\thd{ID} & \thd{Caso} & \thd{Flujo principal}\\
+\midrule
+CU-01 & Iniciar partida & \texttt{initState} inicializa el tablero vacío, habilita las casillas y entrega el primer turno a \texttt{X}.\\
+CU-02 & Realizar jugada & La persona toca una casilla disponible; el programa escribe \texttt{X}, revisa el fin de partida y solicita la jugada de \texttt{O}.\\
+CU-03 & Consultar resultado & Tras cada jugada se buscan líneas ganadoras y se comprueba si el tablero está lleno; si corresponde, se muestra un aviso.\\
+CU-04 & Reiniciar & El botón Nuevo vacía la matriz dentro de \texttt{setState}; al reconstruirse, las nueve casillas aparecen vacías y habilitadas, y el turno vuelve a la persona.\\
+CU-05 & Abrir menú & Archivo, Ver o Ayuda abren un \texttt{SimpleDialog} con sus opciones y Cancelar. Elegir una opción cierra el diálogo sin ejecutar una acción, igual que en MAUI.\\
+CU-06 & Salir & El botón Salir llama a \texttt{SystemNavigator.pop}, que cierra la actividad Android de la aplicación.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Diagrama de secuencia de una jugada}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth,height=0.52\textheight,keepaspectratio]{figuras/diagramas_mermaid/03_secuencia_turno.png}
+\caption[Secuencia de una jugada y búsqueda Minimax]{Secuencia de una jugada y búsqueda recursiva de la IA.}
+\label{fig:sequence}
+\end{figure}
+
+\section{Diagrama de clases}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth,height=0.32\textheight,keepaspectratio]{figuras/diagramas_mermaid/04_diagrama_clases.png}
+\caption[Clases centrales de la lógica del juego]{Widget, estado y controlador Minimax.}
+\label{fig:classes}
+\end{figure}
+
+% ----------------------------------------------------------------------

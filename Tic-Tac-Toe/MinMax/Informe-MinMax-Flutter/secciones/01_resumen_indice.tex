@@ -1,0 +1,14 @@
+\pagenumbering{roman}
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+Este informe documenta la migración a Flutter y Dart de una aplicación de tres en raya para Android que antes estaba implementada en C\# con .NET MAUI. La persona juega con \texttt{X}; la computadora responde con \texttt{O} mediante una búsqueda Minimax que recorre las jugadas legales restantes, evalúa victorias, derrotas y empates y favorece ganar pronto o retrasar una derrota. El documento sigue la guía de laboratorio proporcionada para la asignatura: especifica requisitos funcionales y no funcionales, presenta diagramas de casos de uso, secuencia y clases, explica el diseño y describe el trabajo con una adaptación de SRUM+XP.
+
+El controlador Minimax se tradujo directamente de C\# a Dart y elige las mismas jugadas; la pantalla reproduce textos, colores y controles de la versión MAUI. La validación se ejecutó durante la elaboración del informe: \texttt{flutter analyze} sin observaciones, 8 pruebas unitarias aprobadas, entre ellas un recorrido exhaustivo de 569 partidas sin ninguna victoria humana, y la misma matriz de escenarios de MAUI en un emulador Pixel 7 con Android 16, con 25 verificaciones aprobadas y 14 capturas. Como en la versión de origen, las opciones de los menús Archivo, Ver y Ayuda aparecen en pantalla pero no ejecutan las acciones anunciadas. El documento separa esos hallazgos de las mejoras propuestas y deja campos editables para los nombres y el grupo de trabajo.
+
+\noindent\textbf{Palabras clave:} videojuegos, Flutter, Dart, Android, .NET MAUI, migración, Minimax, Tic-Tac-Toe, SRUM, XP.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}

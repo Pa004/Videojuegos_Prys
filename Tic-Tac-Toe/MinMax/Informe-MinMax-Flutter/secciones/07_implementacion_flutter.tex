@@ -1,0 +1,101 @@
+\chapter{Implementación y configuración en Flutter}\label{cap:impl}
+\section{Estructura del proyecto}
+El proyecto se generó con \texttt{flutter create --platforms=android --org com.companyname --project-name tictactoe\_minmax}. Sobre la plantilla se reemplazaron \texttt{lib/main.dart} y la prueba de ejemplo, y se agregaron el controlador, la imagen del personaje y el script de evidencias.
+
+\begin{table}[H]
+\centering
+\caption{Archivos de entrada más relevantes}
+\label{tab:files}
+\begin{tabular}{P{4.8cm}P{10.0cm}}
+\toprule
+\thd{Archivo} & \thd{Responsabilidad}\\
+\midrule
+\texttt{pubspec.yaml} & Nombre, versión, restricción del SDK de Dart, dependencias y registro del recurso \texttt{assets/pic\_character.png}.\\
+\texttt{lib/main.dart} & \texttt{main}, \texttt{TicTacToeApp}, \texttt{MainPage} y \texttt{\_MainPageState}: pantalla, turnos, avisos, reinicio, salida y menús. Equivale a \texttt{MauiProgram}, \texttt{App}, \texttt{AppShell} y \texttt{MainPage}.\\
+\texttt{lib/minimax\_}\allowbreak\texttt{controller.dart} & Traducción de \texttt{MinimaxController.cs}: evalúa estados y busca el movimiento de \texttt{O}.\\
+\texttt{test/minimax\_test.dart} & Pruebas unitarias del controlador (capítulo~\ref{cap:validacion}).\\
+\texttt{android/app/}\allowbreak\texttt{build.gradle.kts} & Identificador de aplicación, versiones de SDK de Android y compilación Java/Kotlin 17.\\
+\texttt{android/app/src/main/}\allowbreak\texttt{AndroidManifest.xml} & Actividad \texttt{MainActivity}, etiqueta \emph{Tic-Tac-Toe} e icono; no declara permisos.\\
+\texttt{MainActivity.kt} & Subclase vacía de \texttt{FlutterActivity} que aloja la interfaz Flutter.\\
+\texttt{evidencias\_emulador/}\allowbreak\texttt{verificar.py} & Prueba de aceptación en el emulador por ADB y UIAutomator.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Configuración comprobada}
+La inspección del equipo encontró Flutter 3.50.3 (canal estable) con Dart 3.14.3, el SDK de Android con la plataforma 37 y \emph{build-tools} 37.0.0, OpenJDK 21.0.13.1 de Microsoft y el emulador \emph{Pixel 7 -- API 36} (Android 16). Flutter se instaló con Scoop y se le indicaron el SDK de Android y el JDK con \texttt{flutter config}. Según la documentación de Flutter 3.50, Android está soportado desde la API 24 hasta la 37 \cite{flutterPlatforms}; ese es el mínimo que aplica la plantilla.
+
+\begin{table}[H]
+\centering
+\caption{Propiedades del proyecto y valores encontrados}
+\label{tab:config}
+\begin{tabular}{P{5.0cm}P{9.8cm}}
+\toprule
+\thd{Propiedad} & \thd{Valor observado}\\
+\midrule
+Plataformas del proyecto & Solo \texttt{android/}\\
+SDK de Dart & \texttt{sdk: \textasciicircum 3.14.3} en \texttt{pubspec.yaml}\\
+Versión mínima Android & \texttt{minSdk = flutter.minSdkVersion} (24)\\
+\texttt{compileSdk} / \texttt{targetSdk} & \texttt{flutter.compileSdkVersion} / \texttt{flutter.targetSdkVersion} (36)\\
+Título de aplicación & \texttt{Tic-Tac-Toe} (\texttt{android:label})\\
+Application ID & \texttt{com.companyname.tictactoe\_minmax}\\
+Versión de aplicación & \texttt{1.0.0+1}: nombre \texttt{1.0.0}, código \texttt{1}\\
+Herramientas de compilación & Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20, Java 17 como destino\\
+NDK & \texttt{27.1.12297006}, el ya instalado, en lugar de \texttt{flutter.ndkVersion} (28.2)\\
+Imagen incluida & \texttt{assets/pic\_character.png}, copiada de la versión MAUI\\
+Paquetes & \texttt{material\_ui} 1.14.0, \texttt{cupertino\_icons} 1.0.9; desarrollo: \texttt{flutter\_test} y \texttt{flutter\_lints} 6.0.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El identificador de aplicación difiere del de MAUI (\texttt{com.companyname.tictactoeminmax}) para que ambas versiones puedan instalarse a la vez en el mismo dispositivo. La API mínima sube de 21 a 24 porque Flutter 3.50 no soporta versiones anteriores. Desde Flutter 3.47 los widgets Material se distribuyen en el paquete \texttt{material\_ui}; la plantilla ya lo incluye y la aplicación lo importa en lugar de \texttt{package:flutter/material.dart}, que el analizador marca como obsoleto.
+
+\section{Verificación del entorno}
+\begin{codigobox}{Resumen de \texttt{flutter doctor -v} en el equipo de trabajo}
+[OK] Flutter (Channel stable, 3.50.3, on Microsoft Windows, locale en-US)
+     Dart version 3.14.3
+[OK] Android toolchain - develop for Android devices (Android SDK version 37.0.0)
+     Emulator version 37.2.12.0
+     Platform android-37.0, build-tools 37.0.0
+     Java version OpenJDK Runtime Environment Microsoft (build 21.0.13.1+2-LTS)
+     All Android licenses accepted.
+[OK] Connected device
+     sdk gphone64 x86 64 (mobile) - emulator-5554 - android-x64 - Android 16 (API 36)
+No issues found!
+\end{codigobox}
+
+\section{Diferencias de plataforma en la migración}
+\begin{table}[H]
+\centering
+\small
+\caption{Decisiones de implementación frente a la versión MAUI}\label{tab:diferencias}
+\begin{tabular}{P{3.3cm}P{5.3cm}P{5.8cm}}
+\toprule
+\thd{Aspecto} & \thd{MAUI} & \thd{Flutter}\\
+\midrule
+Interfaz & XAML más \emph{code-behind}; los botones se crean una vez y se modifican. & Árbol de widgets reconstruido desde el estado con \texttt{setState} \cite{flutterWidgets}.\\
+Tablero adaptable & \texttt{OnSizeAllocated} ajusta el \texttt{Grid} a $\min(\mathit{ancho}-68, 340)$. & \texttt{LayoutBuilder} limita el lado del tablero a 340 píxeles lógicos.\\
+Casilla ocupada & \texttt{IsEnabled = false}. & \texttt{onPressed: null}, con el mismo color de fondo para que no se vea atenuada.\\
+Avisos & \texttt{DisplayAlertAsync}. & \texttt{showDialog} con \texttt{AlertDialog}; se esperan con \texttt{await} igual que en MAUI.\\
+Menús & \texttt{DisplayActionSheetAsync}. & \texttt{SimpleDialog} con las mismas opciones y Cancelar.\\
+Salir & \texttt{Application.Current.Quit()}. & \texttt{SystemNavigator.pop()}, que Flutter recomienda en lugar de \texttt{exit} porque este puede parecer un cierre por error \cite{flutterPop}.\\
+Automatización & \texttt{AutomationId} y \texttt{SemanticProperties}. & \texttt{Semantics(identifier)}, que Android expone como \texttt{resource-id}, y \texttt{semanticsLabel}.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pasos para compilar y ejecutar}
+\begin{enumerate}
+  \item Instalar Flutter y el SDK de Android, y comprobar con \texttt{flutter doctor} que no hay problemas pendientes \cite{flutterInstall}. En este equipo se usó \texttt{scoop install extras/flutter} y luego \texttt{flutter config --android-sdk} y \texttt{--jdk-dir}.
+  \item Abrir una terminal en \ruta{Tic-Tac-Toe/MinMax/Flutter\_Mobile} y ejecutar \texttt{flutter pub get}.
+  \item Iniciar un emulador Android (por ejemplo, Pixel 7 API 36) o conectar un dispositivo; \texttt{flutter devices} debe listarlo.
+  \item Ejecutar \texttt{flutter test} para las pruebas del algoritmo y \texttt{flutter run} para desplegar la aplicación en modo de depuración. \texttt{flutter build apk --debug} genera el APK en \ruta{build/app/outputs/flutter-apk/}.
+  \item En la aplicación, tocar una casilla vacía. Comprobar que la persona juega con \texttt{X} y que la respuesta de Minimax aparece con \texttt{O}.
+  \item Usar Nuevo para limpiar el tablero. Salir cierra la aplicación; las opciones de los menús Archivo, Ver y Ayuda son solo presentacionales, como en la versión de origen.
+\end{enumerate}
+
+La primera compilación descarga Gradle y las dependencias de Android. En este equipo el descargador de Java del \emph{wrapper} de Gradle avanzaba muy lento, así que la distribución de Gradle se descargó con \texttt{curl}, se verificó con su suma SHA-256 publicada y se colocó en la caché del \emph{wrapper}. Es un problema del entorno y no requiere cambios en el proyecto.
+
+La plantilla pide el NDK 28.2.13676358, que Gradle intentó instalar y no pudo: la conexión se cortaba y la descarga manual avanzaba a unos 21 KB/s, lo que suponía horas. Como la aplicación no tiene código nativo propio, \texttt{build.gradle.kts} fija el NDK 27.1.12297006 ya instalado, con un comentario que indica volver a \texttt{flutter.ndkVersion} cuando el NDK 28.2 esté disponible.
+
+% ----------------------------------------------------------------------

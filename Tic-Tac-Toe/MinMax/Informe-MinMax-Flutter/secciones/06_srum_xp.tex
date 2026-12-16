@@ -1,0 +1,52 @@
+\chapter{Desarrollo con SRUM+XP}
+\section{Adaptación de la metodología}
+La guía del laboratorio solicita SRUM+XP y menciona diseño, desarrollo y pruebas \cite{guia}. La migración se organizó en incrementos cortos, cada uno con un resultado comprobable antes de pasar al siguiente. La tabla no atribuye fechas, roles ni ceremonias que no están documentados en el repositorio.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Incrementos de la migración a Flutter}\label{tab:increments}
+\begin{tabular}{P{2.0cm}P{3.2cm}P{5.8cm}P{2.8cm}}
+\toprule
+\thd{Fase} & \thd{Objetivo} & \thd{Resultado en el código} & \thd{Artefacto}\\
+\midrule
+Análisis & Identificar qué migrar y qué conservar. & Inventario de \texttt{MinimaxController.cs}, \texttt{MainPage.xaml} y \texttt{MainPage.xaml.cs}; requisitos sin cambios. & Capítulo 2.\\
+Entorno & Preparar Flutter y Android. & Flutter SDK, SDK de Android y emulador Pixel 7 API 36 verificados con \texttt{flutter doctor}. & Capítulo~\ref{cap:impl}.\\
+Minimax & Traducir el algoritmo sin cambiar sus decisiones. & Controlador Dart con las mismas constantes, puntuación, recorrido y desempate. & \texttt{minimax\_}\allowbreak\texttt{controller.dart}.\\
+Pruebas del algoritmo & Comprobar equivalencia y que la IA no pierde. & Pruebas unitarias con los tableros de las evidencias MAUI y recorrido exhaustivo de partidas. & \texttt{test/minimax\_}\allowbreak\texttt{test.dart}.\\
+Interfaz & Reproducir la pantalla y los turnos. & Widgets con los textos, colores y controles de \texttt{MainPage}; turnos y avisos equivalentes. & \texttt{lib/main.dart}.\\
+Validación & Repetir la matriz de escenarios en Android. & Script ADB/UIAutomator adaptado, capturas y registro JSON. & Anexo A.\\
+Informe & Entregar requisitos, análisis y resultados. & Especificación, diagramas, configuración y métricas. & Este informe.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Prácticas XP observables}
+\begin{table}[H]
+\centering
+\small
+\caption{Relación entre prácticas ágiles y evidencia encontrada}\label{tab:xp}
+\begin{tabular}{P{3.1cm}P{6.2cm}P{4.5cm}}
+\toprule
+\thd{Práctica} & \thd{Observación} & \thd{Estado}\\
+\midrule
+Diseño simple & El controlador es una clase de Dart puro, sin dependencias de Flutter; la pantalla es un único widget con estado. & Evidenciado en el código.\\
+Pruebas automatizadas & Pruebas unitarias del controlador con \texttt{flutter test} y script de aceptación en el emulador. & Ejecutadas durante la elaboración del informe.\\
+Retroalimentación frecuente & \texttt{flutter analyze} y \texttt{flutter test} se ejecutaron tras cada cambio del código. & Evidenciado.\\
+Programación en pareja & No se encontró registro de sesiones o roles de pareja. & No verificable.\\
+Integración continua & No se encontró pipeline ni configuración de compilación automatizada. & No verificado.\\
+Refactorización & La traducción mantuvo la estructura original para conservar la equivalencia; no se refactorizó el algoritmo. & Decisión deliberada.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Backlog de mejoras priorizado}
+\begin{enumerate}
+  \item \textbf{Prioridad alta:} conectar el resultado de cada menú con su acción, en ambas versiones. Nuevo y Salir pueden reutilizar los manejadores existentes; Puntajes requiere definir y almacenar un modelo de puntuación; Ayuda requiere contenido.
+  \item \textbf{Prioridad media:} unificar el idioma de los avisos y los textos; agregar una presentación accesible del turno y del estado terminal.
+  \item \textbf{Prioridad media:} ejecutar la búsqueda de la IA fuera del hilo de la interfaz (\texttt{compute} o un \texttt{Isolate}) si el juego crece; en 3$\times$3 la primera respuesta tarda poco, según la medición del capítulo~\ref{cap:validacion}.
+  \item \textbf{Prioridad baja:} añadir pruebas de widgets que cubran turnos y avisos sin emulador.
+  \item \textbf{Prioridad baja:} evaluar poda alfa-beta o memorización si el tablero se generaliza a juegos con mayor espacio de búsqueda.
+\end{enumerate}
+
+% ----------------------------------------------------------------------
