@@ -41,6 +41,7 @@ Desktop.ini
 
 # Binary images of the Flutter port and its report (kept local; the report PDF is versioned)
 /Tic-Tac-Toe/MinMax/Flutter_Mobile/**/*.png
+!/Tic-Tac-Toe/MinMax/Flutter_Mobile/assets/pic_character.png
 /Tic-Tac-Toe/MinMax/Informe-MinMax-Flutter/**/*.png
 
 # Temporary PDF renders and inspection output
