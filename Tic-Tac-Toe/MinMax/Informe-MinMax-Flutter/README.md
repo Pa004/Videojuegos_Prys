@@ -30,5 +30,5 @@ Los diagramas se renderizan localmente con mermaid-cli:
 npx -y @mermaid-js/mermaid-cli@11 -i diagramas_mermaid/01_arquitectura.mmd -o figuras/diagramas_mermaid/01_arquitectura.png -s 3 -b white
 ```
 
-Los nombres de estudiantes y el grupo se completan en `secciones/00_portada.tex`.
+Autores (Grupo 8): Xavier Altamirano, Martín Cordero, Gabriel Murillo y Pablo Domínguez; se editan en `secciones/00_portada.tex`.
 La aplicación documentada está en `../Flutter_Mobile`; las capturas del anexo provienen de `../Flutter_Mobile/evidencias_emulador/`.
