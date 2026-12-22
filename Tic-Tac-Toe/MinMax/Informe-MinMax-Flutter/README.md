@@ -1,6 +1,6 @@
 # Informe de Minimax en Flutter
 
-[Abrir el informe PDF](main.pdf).
+[Abrir el informe PDF](Grupo8_Altamirano%20Cordero%20Dominguez%20Murillo_Tres%20en%20Raya%20MinMax%20Flutter.pdf). Tras recompilar, copiar `main.pdf` sobre ese archivo.
 
 ## Compilación
 
