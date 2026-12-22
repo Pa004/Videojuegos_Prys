@@ -1,0 +1,88 @@
+\chapter{Validación y métricas}\label{cap:validacion}
+\section{Análisis estático}
+\texttt{flutter analyze}, con las reglas de \texttt{flutter\_lints} 6.0.0, terminó sin observaciones. La primera ejecución marcó como obsoleto el uso de \texttt{package:flutter/material.dart}; se cambió la importación por \texttt{package:material\_ui/material\_ui.dart} y el análisis quedó limpio.
+
+\section{Pruebas unitarias del algoritmo}
+\texttt{test/minimax\_test.dart} prueba el controlador sin interfaz \cite{flutterTesting}. Los tableros de los cuatro primeros casos son los mismos que la automatización de la versión MAUI produjo en el emulador, de modo que una diferencia en la jugada elegida indicaría que la traducción no es equivalente. \texttt{flutter test} ejecutó las 8 pruebas con resultado satisfactorio.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Pruebas unitarias de \texttt{MinimaxController}}\label{tab:unit}
+\begin{tabular}{P{5.2cm}P{6.2cm}P{2.9cm}}
+\toprule
+\thd{Prueba} & \thd{Comprobación} & \thd{Resultado}\\
+\midrule
+Respuesta a la apertura en la esquina & \texttt{X} en la casilla 1: la IA elige el centro (índice 4), igual que en MAUI. & PASS\\
+Bloqueo de amenaza & \texttt{X} en 1 y 4: la IA elige la casilla 7 (índice 6). & PASS\\
+Victoria disponible & La IA completa la diagonal 3--5--7 (índice 2). & PASS\\
+Partida empatada de las evidencias & Las jugadas humanas 1, 2, 7, 6 y 9 llevan al tablero final \texttt{XXO/OOX/XOX}. & PASS\\
+Tablero lleno & \texttt{getBestMove} devuelve $-1$. & PASS\\
+Tablero sin cambios & La búsqueda restaura todas las casillas que simula. & PASS\\
+Tiempo de la búsqueda más costosa & Tablero vacío por debajo de 1 s. & PASS (100--216 ms)\\
+Recorrido exhaustivo & 569 partidas completas, todas las respuestas humanas posibles: 0 victorias humanas. & PASS\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El tiempo se midió con \texttt{Stopwatch} en la máquina virtual de Dart del equipo de desarrollo, no en el emulador: tres ejecuciones aisladas dieron 100--102 ms y una ejecución simultánea con la compilación de Gradle, 216 ms. En la aplicación la IA nunca recibe un tablero vacío, porque la persona empieza, así que sus búsquedas reales son más pequeñas. Con esta medición, RNF-04 se considera cumplido para 3$\times$3.
+
+\section{Pruebas de aceptación en el emulador}
+El script \ruta{evidencias\_emulador/verificar.py} es una adaptación del script MAUI. Usa la misma secuencia de toques, los mismos tableros esperados y los mismos nombres de captura. Los cambios son tres: las etiquetas de Flutter se leen de \texttt{content-desc}, el estado de cada casilla se obtiene de su etiqueta semántica (\emph{Casilla $n$, X}), y la ruta de ADB y el dispositivo se toman de variables de entorno en lugar de una ruta fija, que el informe MAUI había señalado como problema de portabilidad.
+
+El emulador original tenía 508 MB libres en \texttt{/data}, por debajo del umbral de almacenamiento bajo de Android, y rechazó la instalación del APK de depuración (158 MB). Para no desinstalar aplicaciones ajenas al proyecto se creó otro AVD con el mismo perfil Pixel 7 y la misma imagen Android 16 (API 36), con 8 GB de datos. La ejecución \ruta{capturas\_20261216\_155709} registró 25 verificaciones, todas PASS, y 14 capturas sin hashes repetidos.
+
+\begin{table}[H]
+\centering
+\caption{Resumen de escenarios de aceptación}
+\label{tab:tests}
+\begin{tabular}{P{4.0cm}P{2.0cm}P{8.5cm}}
+\toprule
+\thd{Escenario} & \thd{Resultado registrado} & \thd{Lectura}\\
+\midrule
+Inicio, jugada de \texttt{X} y respuesta de \texttt{O} & PASS & \texttt{O} responde en el centro, igual que en MAUI.\\
+Casilla ocupada & PASS & El tablero no cambia al tocar una \texttt{X} existente.\\
+Bloqueo de amenaza inmediata & PASS & \texttt{O} bloquea la primera columna en la casilla 7.\\
+Victoria de la IA y fin de partida & PASS & Aviso \emph{AI Wins!}; una casilla libre ya no acepta jugadas.\\
+Empate & PASS & Aviso \emph{It's a Draw!} y tablero final idéntico al de MAUI.\\
+Nuevo, Salir y reapertura & PASS & Nuevo reinicia; Salir cierra la actividad y la aplicación reabre con el tablero vacío.\\
+Opciones internas de los menús & PASS en el registro & La selección no ejecuta acciones, igual que en MAUI; RF-08 sigue pendiente.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El registro de Salir confirma una diferencia de plataforma: tras \texttt{SystemNavigator.pop} la actividad deja de estar en primer plano, pero el proceso sigue en memoria. En la versión MAUI el script comprobaba que el proceso terminaba. El script de Flutter comprueba que la actividad ya no tenga el foco y anota si el proceso sigue vivo.
+
+\section{Métricas estáticas}
+El conteo se realizó sobre los archivos fuente actuales, sin incluir \texttt{build}, \texttt{.dart\_tool} ni las evidencias. Las «líneas físicas» incluyen líneas vacías y comentarios. La columna MAUI permite comparar ambas versiones.
+
+\begin{table}[H]
+\centering
+\caption{Métricas observables del proyecto}
+\label{tab:metrics}
+\begin{tabular}{P{5.0cm}P{2.6cm}P{7.0cm}}
+\toprule
+\thd{Métrica} & \thd{Valor} & \thd{Interpretación}\\
+\midrule
+Archivos Dart de la aplicación & 2 & \texttt{main.dart} y \texttt{minimax\_controller.dart}.\\
+Líneas físicas en\newline \texttt{minimax\_}\allowbreak\texttt{controller.dart} & 111 & 136 en \texttt{MinimaxController.cs}; la diferencia viene de los \texttt{using} y llaves de C\#.\\
+Líneas físicas en \texttt{main.dart} & 393 & 283 en \texttt{MainPage.xaml} y \texttt{.xaml.cs}; en Flutter el estilo visual se escribe en Dart.\\
+Líneas de prueba unitaria & 106 & 8 pruebas en \texttt{test/minimax\_test.dart}.\\
+Código Kotlin propio & 5 & \texttt{MainActivity} vacía generada por la plantilla.\\
+Plataformas del proyecto & 1 & Android.\\
+Partidas recorridas en la prueba exhaustiva & 569 & Todas las secuencias de jugadas humanas contra la IA.\\
+Verificaciones en el emulador & 25 & Todas PASS; seis selecciones de menú confirman que no hay acción asociada.\\
+Capturas de ejecución & 14 & PNG sin recortar, con hash SHA-256 en \texttt{resultados.json}.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Observaciones sobre la calidad de la evidencia}
+\begin{itemize}
+  \item Las pruebas unitarias y las de aceptación se ejecutaron durante la elaboración de este informe, sobre el código entregado.
+  \item La equivalencia con MAUI se comprueba en los tableros de las evidencias MAUI y en el resultado de las partidas completas. No se ejecutaron ambos controladores sobre todos los estados posibles para comparar sus respuestas una por una.
+  \item La evidencia proviene de un AVD creado para esta validación (Pixel 7, API 36, 8 GB de datos), no del AVD usado para la versión MAUI, que no tenía espacio libre suficiente. Ambos usan la misma imagen del sistema.
+  \item El APK es de depuración. En el emulador, sin aceleración gráfica por hardware, la primera pantalla tarda varios segundos en aparecer; por eso el script espera 20 s tras cada arranque. No se midió el rendimiento de un APK de versión final.
+\end{itemize}
+
+% ----------------------------------------------------------------------

@@ -1,0 +1,26 @@
+\chapter{Análisis, limitaciones y conclusiones}
+\section{Análisis}
+La separación entre interfaz y controlador, ya presente en la versión MAUI, facilitó la migración: el controlador solo recibe la matriz del tablero, así que se pudo traducir y probar sin la interfaz. Como el controlador Dart es Dart puro, sus pruebas se ejecutan con \texttt{flutter test} en segundos, sin emulador. Esto permitió comprobar algo que en MAUI solo se veía en escenarios seleccionados: que la IA no pierde ante ninguna secuencia de jugadas humanas y que elige las mismas casillas que la versión C\#.
+
+El cambio de fondo está en la interfaz. MAUI modifica controles existentes; Flutter describe la pantalla como una función del estado y la vuelve a construir tras cada \texttt{setState}. Por eso desaparece el arreglo de botones de \texttt{MainPage.xaml.cs}: las casillas se derivan de la matriz y no pueden quedar desincronizadas con ella.
+
+\section{Limitaciones detectadas}
+\begin{enumerate}
+  \item Se conservan las limitaciones funcionales de la versión de origen: las opciones de los menús no ejecutan acciones, no hay puntajes ni ayuda, y los avisos están en inglés.
+  \item La búsqueda Minimax se ejecuta en el hilo de la interfaz. En 3$\times$3 la espera es breve, pero un tablero mayor la haría perceptible.
+  \item \texttt{SystemNavigator.pop} cierra la actividad, pero Android puede mantener el proceso en memoria; es el comportamiento recomendado por Flutter, distinto del cierre de proceso observado en MAUI.
+  \item La API mínima sube de 21 a 24, por lo que la versión Flutter no se instala en Android 5.0 a 6.0.
+  \item Las pruebas de aceptación se ejecutaron en un solo emulador (Pixel 7, API 36); no se probó en dispositivos físicos ni en otros tamaños de pantalla.
+  \item No se encontraron registros que permitan afirmar qué estudiante implementó cada parte ni que se practicó programación en pareja.
+\end{enumerate}
+
+\section{Conclusiones}
+\begin{enumerate}
+  \item La migración a Flutter reproduce la aplicación MAUI: tablero de tres por tres, turnos de \texttt{X} y \texttt{O}, validación de casillas, detección de victoria y empate, reinicio, salida y los mismos menús presentacionales.
+  \item El controlador Dart es una traducción directa del C\#. Los cambios se limitan a tipos y operadores del lenguaje, y conserva la puntuación, el recorrido y el desempate; las pruebas confirman que elige las mismas casillas en los escenarios de las evidencias MAUI.
+  \item La prueba exhaustiva recorre todas las partidas posibles cuando la persona empieza y no encuentra ninguna victoria humana, lo que respalda con datos la propiedad de no perder de Minimax.
+  \item El entorno quedó verificado con \texttt{flutter doctor} sin problemas pendientes, y la misma matriz de escenarios del emulador se repitió sobre la versión Flutter (Anexo~A).
+  \item El siguiente incremento recomendado es común a ambas versiones: completar las acciones de los menús, unificar el idioma y, si el juego crece, mover la búsqueda fuera del hilo de la interfaz.
+\end{enumerate}
+
+% ----------------------------------------------------------------------

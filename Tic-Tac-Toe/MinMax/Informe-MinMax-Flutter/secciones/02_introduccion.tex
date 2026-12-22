@@ -1,0 +1,48 @@
+\chapter{Introducción y alcance}
+\section{Contexto}
+La guía de la asignatura propone implementar Tic-Tac-Toe con una inteligencia artificial MinMax para móvil, dentro del Proyecto 8, alternativa 5, y solicita carátula, requisitos, diagramas, aplicación de SRUM+XP y métricas de software \cite{guia}. El mismo juego ya se había migrado del proyecto Windows Forms original a C\# con .NET MAUI (\ruta{Tic-Tac-Toe/MinMax/C\#\_MAUI\_Mobile}). Este trabajo documenta una segunda migración, ahora a Flutter y Dart, ubicada en \ruta{Tic-Tac-Toe/MinMax/Flutter\_Mobile}.
+
+El sistema presenta un tablero de 3$\times$3. La persona juega primero y utiliza \texttt{X}; el programa utiliza \texttt{O}. La interfaz se construye con widgets de Flutter. El estado del tablero vive en un objeto \texttt{State}; un controlador independiente, \texttt{MinimaxController}, calcula la respuesta de la computadora.
+
+La migración toma como fuente la versión MAUI. El controlador Dart es una traducción directa de \texttt{MinimaxController.cs}: conserva las constantes, la función de puntuación, el orden de recorrido de las casillas y el criterio de desempate. La pantalla reproduce la estructura, los textos y los colores de \texttt{MainPage.xaml}, y la lógica de turnos sigue a \texttt{MainPage.xaml.cs}. Las diferencias de plataforma se señalan en cada capítulo.
+
+\section{Objetivos}
+\subsection{Objetivo general}
+Migrar a Flutter el juego móvil de tres en raya con Minimax implementado en .NET MAUI, conservando su comportamiento, y documentar su diseño, implementación y validación.
+
+\subsection{Objetivos específicos}
+\begin{enumerate}
+  \item Traducir el controlador Minimax de C\# a Dart sin alterar las jugadas que elige.
+  \item Reproducir en widgets de Flutter la pantalla, los turnos, los avisos y los controles de la versión MAUI.
+  \item Documentar la configuración del proyecto Flutter para Android y los pasos para compilarlo y ejecutarlo.
+  \item Validar la equivalencia con pruebas unitarias del algoritmo y con la misma matriz de escenarios en el emulador que se usó para MAUI.
+  \item Registrar métricas estáticas y las diferencias observadas entre ambas implementaciones.
+\end{enumerate}
+
+\section{Alcance del producto}
+El alcance implementado es una aplicación Android de una sola pantalla, con tablero, turnos, avisos de fin de partida, botón Nuevo y botón Salir. El proyecto Flutter se generó solo con la plataforma Android, igual que la versión MAUI declara solo \texttt{net10.0-android}. Flutter permite compilar el mismo código para otras plataformas, pero cada una debe añadirse al proyecto \cite{flutterPlatforms}.
+
+La migración es deliberadamente fiel: quedan fuera, como en MAUI, el almacenamiento de puntuaciones, la selección de dificultad, la persistencia de partidas, el contenido de ayuda y la ejecución de las opciones internas de los menús. Las etiquetas de esas opciones aparecen, pero la selección se descarta igual que en la versión de origen.
+
+\section{Términos y abreviaturas}
+\begin{table}[H]
+\centering
+\small
+\caption{Términos y abreviaturas}\label{tab:terms}
+\begin{tabular}{P{3.0cm}P{11.5cm}}
+\toprule
+\thd{Término} & \thd{Definición usada en este informe}\\
+\midrule
+Estado & Distribución de \texttt{X}, \texttt{O} y casillas vacías en la matriz de 3$\times$3.\\
+Nodo & Estado del tablero considerado durante la búsqueda del árbol de jugadas.\\
+Jugador MAX & La IA, representada por \texttt{O}, que maximiza la puntuación.\\
+Jugador MIN & La persona, representada por \texttt{X}, que minimiza la puntuación de la IA.\\
+Flutter & Kit de interfaz de Google que compila código Dart a aplicaciones nativas; el proyecto revisado compila para Android.\\
+Widget & Unidad de composición de la interfaz en Flutter; \texttt{StatefulWidget} asocia la vista a un objeto \texttt{State} mutable.\\
+\texttt{setState} & Método de \texttt{State} que registra un cambio y programa la reconstrucción de la interfaz.\\
+SRUM+XP & Adaptación solicitada por la guía académica para organizar diseño, desarrollo y pruebas.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------

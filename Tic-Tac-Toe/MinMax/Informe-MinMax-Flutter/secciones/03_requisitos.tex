@@ -1,0 +1,61 @@
+\chapter{Especificación de requisitos}
+\section{Convenciones y base de la especificación}
+La guía del curso solicita requisitos según IEEE 830 \cite{guia}. IEEE SA registra IEEE 830-1998 como sustituido por ISO/IEC/IEEE 29148:2011. La edición 2018 de 29148 figura como estándar activo \cite{stand830,stand29148}. Este informe conserva el formato de especificación de la asignatura y no afirma una certificación de conformidad.
+
+Los requisitos son los mismos de la versión MAUI, porque la migración no cambia el comportamiento. Los estados se interpretan así: \estado{Implementado} indica que el código contiene el comportamiento; \estado{Parcial} indica que se cumple una parte; \estado{Pendiente} indica que el comportamiento solicitado no se encontró en el código. Una captura de pantalla prueba un escenario visible, no todas las entradas posibles.
+
+\section{Requisitos funcionales}
+\begin{table}[H]
+\centering
+\small
+\caption{Requisitos funcionales y evidencia asociada}\label{tab:rf}
+\begin{tabular}{P{1.0cm}P{7.5cm}P{2.7cm}P{3.0cm}}
+\toprule
+\thd{ID} & \thd{Requisito} & \thd{Estado} & \thd{Evidencia}\\
+\midrule
+RF-01 & Al iniciar, mostrar nueve casillas vacías y permitir que la persona empiece con \texttt{X}. & Implementado & \texttt{resetBoard}; captura 01.\\
+RF-02 & Registrar una jugada humana solo si la casilla está vacía y es el turno humano. & Implementado & \texttt{onCellClicked}; captura 03.\\
+RF-03 & Después de una jugada humana válida, calcular y registrar una respuesta de la IA con \texttt{O}. & Implementado & \texttt{aiMove}, \texttt{getBest\allowbreak Move}; captura 02.\\
+RF-04 & Detectar victoria de \texttt{X}, victoria de \texttt{O} o empate; mostrar aviso y bloquear jugadas posteriores. & Implementado & \texttt{checkGame\allowbreak End}; capturas 08, 09 y 11.\\
+RF-05 & Reiniciar la matriz, habilitar las nueve casillas y devolver el turno a la persona. & Implementado & Botón Nuevo, \texttt{resetBoard}; captura 10.\\
+RF-06 & Cerrar la aplicación desde el control Salir. & Implementado & \texttt{onExitClicked}; capturas 13 y 14.\\
+RF-07 & Mostrar las opciones visibles Archivo, Ver y Ayuda. & Implementado & \texttt{\_menuButtons}; capturas 04, 05 y 06.\\
+RF-08 & Ejecutar la acción elegida en cada menú: Nuevo, Salir, Puntajes, Resetear puntajes, Acerca de y Contenido. & Pendiente & Igual que en MAUI, \texttt{showAction\allowbreak Sheet} muestra las opciones y descarta la selección.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Requisitos no funcionales}
+\begin{table}[H]
+\centering
+\small
+\caption{Requisitos no funcionales y observaciones}\label{tab:rnf}
+\begin{tabular}{P{1.0cm}P{7.5cm}P{2.7cm}P{3.0cm}}
+\toprule
+\thd{ID} & \thd{Requisito} & \thd{Estado} & \thd{Nota / límite}\\
+\midrule
+RNF-01 & La aplicación debe orientarse a Android y declarar una versión mínima de plataforma. & Declarado & Solo plataforma Android; \texttt{minSdk} tomado de la configuración de Flutter (capítulo~\ref{cap:impl}).\\
+RNF-02 & El tablero debe conservar proporción cuadrada y adaptarse al ancho disponible. & Implementado & \texttt{LayoutBuilder}; lado máximo de 340 píxeles lógicos.\\
+RNF-03 & Los controles deben ser identificables por automatización y contar con descripción semántica. & Parcialmente implementado & Cada casilla tiene \texttt{Semantics}\allowbreak\texttt{(identifier)} y la etiqueta «Casilla $n$, estado»; sin evaluación formal con lector de pantalla.\\
+RNF-04 & La jugada de la IA debe responder con rapidez suficiente para un tablero 3$\times$3. & Medido en pruebas & Ver capítulo~\ref{cap:validacion}; la búsqueda se ejecuta en el hilo de la interfaz.\\
+RNF-05 & La lógica del algoritmo debe poder leerse separada de la interfaz. & Implementado & \texttt{minimax\_}\allowbreak\texttt{controller.dart} no importa Flutter y se prueba sin interfaz.\\
+RNF-06 & No se debe aceptar una jugada en una casilla ocupada ni continuar una partida terminada. & Implementado & Botón deshabilitado en casillas ocupadas y comprobación de \texttt{isGameOver}.\\
+RNF-07 & La aplicación debe minimizar permisos que no necesita. & Implementado & El manifiesto principal no declara permisos; \texttt{INTERNET} solo existe en los manifiestos de depuración y perfil que genera Flutter.\\
+RNF-08 & La interfaz debe usar un idioma uniforme. & Parcial & Se conservan los avisos en inglés de la versión de origen.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Criterios de aceptación}
+\begin{enumerate}
+  \item Una partida nueva muestra un tablero vacío y empieza el turno humano.
+  \item Una casilla ocupada conserva su símbolo cuando se vuelve a pulsar.
+  \item Una jugada válida de \texttt{X} va seguida por una respuesta legal de \texttt{O}.
+  \item La IA bloquea una amenaza inmediata y, cuando existe una victoria forzada, puede completarla.
+  \item El sistema reconoce una partida empatada y bloquea el tablero tras terminar.
+  \item Nuevo limpia el estado y Salir cierra la aplicación.
+  \item Para el mismo tablero, el controlador Dart elige la misma casilla que el controlador C\#.
+  \item Las opciones de menú deben ejecutar sus acciones antes de considerar completo el requisito RF-08.
+\end{enumerate}
+
+% ----------------------------------------------------------------------
